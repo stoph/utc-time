@@ -1,0 +1,30 @@
+{
+  "manifest_version": 3,
+  "name": "UTC Time Converter",
+  "version": "1.0.0",
+  "description": "Convert UTC timestamps to your local timezone with hover tooltips",
+  "author": "Christoph Khouri <christoph.khouri@gmail.com>",
+  "permissions": [
+    "activeTab",
+    "storage"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["utils.js", "content.js"],
+      "run_at": "document_end"
+    }
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "UTC Time Converter"
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}

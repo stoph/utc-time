@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UTC Time Converter Test Page</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        .test-section {
+            background: #f8f9fa;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            border-left: 4px solid #4CAF50;
+        }
+        .test-section h3 {
+            margin-top: 0;
+            color: #333;
+        }
+        .example {
+            background: white;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 4px;
+            border: 1px solid #e0e0e0;
+        }
+        .note {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            padding: 10px;
+            border-radius: 4px;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <h1>🕐 UTC Time Converter Test Page</h1>
+    
+    <div class="note">
+        <strong>Note:</strong> This page contains various UTC time formats. If the extension is working correctly, you should see the UTC times highlighted with a blue dotted underline, and hovering over them should show the converted local time with timezone.
+    </div>
+
+    <div class="test-section">
+        <h3>Time Formats with Colons</h3>
+        <div class="example">
+            <p>Meeting scheduled for <strong>3:30 PM UTC</strong> tomorrow.</p>
+        </div>
+        <div class="example">
+            <p>Conference call at <strong>11:00 AM UTC</strong> on Friday.</p>
+        </div>
+        <div class="example">
+            <p>Webinar starts at <strong>2:00 PM UTC</strong> today.</p>
+        </div>
+        <div class="example">
+            <p>Check back at <strong>4:35am UTC</strong> for updates.</p>
+        </div>
+    </div>
+
+    <div class="test-section">
+        <h3>Time Formats without Colons</h3>
+        <div class="example">
+            <p>Call me at <strong>2pm UTC</strong> for the discussion.</p>
+        </div>
+        <div class="example">
+            <p>Results available at <strong>11am UTC</strong> tomorrow.</p>
+        </div>
+        <div class="example">
+            <p>Deadline is <strong>5 pm UTC</strong> today.</p>
+        </div>
+        <div class="example">
+            <p>Meeting starts <strong>9am UTC</strong> sharp.</p>
+        </div>
+    </div>
+
+    <div class="test-section">
+        <h3>Time with Spaces</h3>
+        <div class="example">
+            <p>Check back <strong>2 pm UTC</strong> for updates.</p>
+        </div>
+        <div class="example">
+            <p>Call scheduled for <strong>3:30 am UTC</strong>.</p>
+        </div>
+        <div class="example">
+            <p>Results at <strong>11 pm UTC</strong> tonight.</p>
+        </div>
+    </div>
+
+    <div class="test-section">
+        <h3>Time with HTML</h3>
+        <div class="example">
+            <p>Check back <strong>2 pm <i>UTC</i></strong> for updates.</p>
+        </div>
+    </div>
+
+    <div class="test-section">
+        <h3>Mixed Content</h3>
+        <div class="example">
+            <p>Our team will be available from <strong>9:00 AM UTC</strong> to <strong>5:00 PM UTC</strong> on weekdays.</p>
+        </div>
+        <div class="example">
+            <p>The system will be down for maintenance on <strong>Saturday, November 2nd at 2:00 AM UTC</strong> and will be back online by <strong>Sunday, November 3rd at 6:00 AM UTC</strong>.</p>
+        </div>
+    </div>
+
+    <div class="test-section">
+        <h3>Edge Cases</h3>
+        <div class="example">
+            <p>This should NOT be converted: "The UTC timezone is used for coordination."</p>
+        </div>
+        <div class="example">
+            <p>This should be converted: <strong>3:45 PM UTC</strong> - meeting time.</p>
+        </div>
+        <div class="example">
+            <p>Multiple times: <strong>10:00 AM UTC</strong> and <strong>2:00 PM UTC</strong> sessions.</p>
+        </div>
+    </div>
+
+    <div class="note">
+        <strong>Instructions:</strong>
+        <ol>
+            <li>Install the UTC Time Converter extension</li>
+            <li>Refresh this page</li>
+            <li>Look for UTC times highlighted with blue dotted underlines</li>
+            <li>Hover over the highlighted times to see converted times with timezone</li>
+            <li>Use the extension popup to change timezone and format settings</li>
+        </ol>
+    </div>
+</body>
+</html>
