@@ -22,6 +22,7 @@ A Chrome/Arc extension that converts UTC times to your timezone with hover toolt
 - `3:30 PM UTC` → `11:30 AM (America/New_York)`
 - `9am UTC` → `5:00 AM (America/New_York)`
 - `2 PM UTC` → `10:00 AM (America/New_York)`
+- `2pm (UTC)` or `2pm [UTC]` → `10:00 AM (America/New_York)`
 - `Tuesday 30 September at 3 PM UTC` → Highlights `3 PM UTC`
 - `Check back 2 pm UTC for updates` → Highlights `2 pm UTC`
 

@@ -15,7 +15,9 @@ class UTCTimeConverter {
       // Pattern 1: Time with colon + UTC (3:30 PM UTC, 3:30pm UTC, 15:30 UTC)
       /(\d{1,2}:\d{2}(?::\d{2})?(?:\s*[ap]m)?\s+utc\b)/gi,
       // Pattern 2: Time without colon + UTC (3 PM UTC, 3pm UTC, 15 UTC) - but not if preceded by colon or digit
-      /(?<![:\d])(\d{1,2}(?:\s*[ap]m)?\s*utc\b)/gi
+      /(?<![:\d])(\d{1,2}(?:\s*[ap]m)?\s*utc\b)/gi,
+      // Pattern 3: Time with (UTC) or [UTC] in brackets (2pm (UTC), 3:30 PM [UTC])
+      /(\d{1,2}(?::\d{2}(?::\d{2})?)?(?:\s*[ap]m)?\s*[\(\[]utc[\)\]])/gi
     ];
     this.init();
   }
@@ -170,6 +172,11 @@ class UTCTimeConverter {
     textNodes.forEach(textNode => {
       this.processTextNode(textNode);
     });
+
+    // Process split time/UTC patterns on WordPress.com sites
+    if (window.location.hostname.endsWith('.wordpress.com') || true) {
+      this.processSplitTimePatterns();
+    }
   }
 
   /**
@@ -208,6 +215,93 @@ class UTCTimeConverter {
   }
 
   /**
+   * Processes split time/UTC patterns on WordPress.com (e.g., "12PM <span>UTC</span>")
+   */
+  processSplitTimePatterns() {
+    const walker = document.createTreeWalker(
+      document.body,
+      NodeFilter.SHOW_TEXT,
+      {
+        acceptNode: (node) => {
+          // Skip nodes we've already processed
+          if (this.processedElements.has(node)) {
+            return NodeFilter.FILTER_REJECT;
+          }
+          // Skip nodes inside our own wrapper spans
+          if (node.parentNode && node.parentNode.dataset && node.parentNode.dataset.utcConverter) {
+            return NodeFilter.FILTER_REJECT;
+          }
+          return NodeFilter.FILTER_ACCEPT;
+        }
+      },
+      false
+    );
+
+    const textNodes = [];
+    let node;
+    while (node = walker.nextNode()) {
+      textNodes.push(node);
+    }
+
+    textNodes.forEach(textNode => {
+      const text = textNode.textContent;
+      
+      // Pattern to match time at end of text node (capture trailing space separately)
+      const timeAtEndPattern = /(\d{1,2}(?::\d{2}(?::\d{2})?)?(?:\s*[ap]m)?)(\s*)$/i;
+      const match = text.match(timeAtEndPattern);
+      
+      if (match) {
+        const timeString = match[1];
+        const trailingSpace = match[2];
+        const nextSibling = textNode.nextSibling;
+        
+        // Check if next sibling is a span with p2-glossary-item class containing "UTC"
+        if (nextSibling && 
+            nextSibling.nodeType === Node.ELEMENT_NODE &&
+            nextSibling.tagName === 'SPAN' &&
+            nextSibling.classList.contains('p2-glossary-item') &&
+            nextSibling.textContent.trim().toUpperCase() === 'UTC') {
+          
+          // Convert the time as if it had UTC
+          const utcTimeString = timeString + ' UTC';
+          const converted = this.convertUTCTime(utcTimeString);
+          
+          if (converted) {
+            // Replace only the time part in the text node with our tooltip wrapper
+            const beforeTime = text.substring(0, match.index);
+            
+            const parent = textNode.parentNode;
+            if (!parent) return;
+            
+            const fragment = document.createDocumentFragment();
+            
+            // Add text before the time
+            if (beforeTime) {
+              fragment.appendChild(document.createTextNode(beforeTime));
+            }
+            
+            // Add the wrapped time with tooltip (only the time part, not UTC)
+            const wrapper = this.createTooltipWrapper(timeString, converted, utcTimeString);
+            fragment.appendChild(wrapper);
+            
+            // Preserve the original spacing between time and UTC span
+            if (trailingSpace) {
+              fragment.appendChild(document.createTextNode(trailingSpace));
+            }
+            
+            // Replace the text node
+            parent.replaceChild(fragment, textNode);
+            
+            // Mark both nodes as processed
+            this.processedElements.add(textNode);
+            this.processedElements.add(nextSibling);
+          }
+        }
+      }
+    });
+  }
+
+  /**
    * Replaces UTC timestamps with tooltip-enabled spans (UTC part only)
    */
   replaceTextWithTooltips(textNode, originalText) {
@@ -228,8 +322,8 @@ class UTCTimeConverter {
         
         if (converted) {
           // Split the match into time part and UTC part
-          const timePart = fullMatch.replace(/\s*utc\b/gi, '').trim();
-          const utcPart = 'UTC';
+          const timePart = fullMatch.replace(/\s*(\(utc\)|\[utc\]|utc)$/gi, '').trim();
+          const utcPart = fullMatch.includes('(') ? '(UTC)' : fullMatch.includes('[') ? '[UTC]' : 'UTC';
           
           // Replace the full match with a placeholder
           const placeholder = `__UTC_PLACEHOLDER_${replacements.length}__`;
@@ -352,8 +446,8 @@ class UTCTimeConverter {
    */
   convertUTCTime(utcText) {
     try {
-      // Clean up the time string
-      let cleanTime = utcText.replace(/\s*utc\b/gi, '').trim();
+      // Clean up the time string (remove UTC or (UTC) or [UTC])
+      let cleanTime = utcText.replace(/\s*(\(utc\)|\[utc\]|utc)$/gi, '').trim();
       
       // Parse time format
       const timeMatch = cleanTime.match(/(\d{1,2})(?::(\d{2}))?(?::(\d{2}))?(?:\s*([ap]m))?/i);
